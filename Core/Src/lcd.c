@@ -33,14 +33,8 @@ static void lcd_write_byte(uint8_t byte_val, uint8_t is_data) {
         return;
     }
     uint8_t ctrl = is_data ? LCD_BIT_RS_DATA : 0x00U;
-    uint8_t hi   = (uint8_t)((byte_val & 0xF0U) | LCD_BIT_BACKLIGHT | ctrl);
-    uint8_t lo   = (uint8_t)(((byte_val << 4) & 0xF0U) | LCD_BIT_BACKLIGHT | ctrl);
-
-    uint8_t burst[6] = {
-        hi, (uint8_t)(hi | LCD_BIT_EN), hi,
-        lo, (uint8_t)(lo | LCD_BIT_EN), lo
-    };
-    HAL_I2C_Master_Transmit(g_lcd_bus, g_lcd_addr, burst, 6U, LCD_I2C_TIMEOUT_MS);
+    lcd_pulse_nibble((uint8_t)(byte_val & 0xF0U), ctrl);
+    lcd_pulse_nibble((uint8_t)(byte_val << 4), ctrl);
 }
 
 static void lcd_probe_i2c_address(void) {

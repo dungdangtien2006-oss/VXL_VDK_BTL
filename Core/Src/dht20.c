@@ -2,6 +2,7 @@
 
 #define DHT20_I2C_TIMEOUT_MS   50U
 #define DHT20_BUSY_MASK        0x80U
+#define DHT20_CAL_READY_MASK   0x18U
 #define DHT20_SCALE_20BIT      1048576.0f
 
 typedef enum {
@@ -12,6 +13,40 @@ typedef enum {
 static I2C_HandleTypeDef *g_dht_bus = NULL;
 static Dht20Stage_t       g_stage   = DHT20_STAGE_TRIGGER;
 static Dht20Reading_t     g_reading = { 0.0f, 0.0f, 0U };
+
+static void reset_cal_register(uint8_t reg) {
+    uint8_t cmd[3] = { reg, 0x00U, 0x00U };
+    uint8_t rx[3]  = { 0U };
+    if (HAL_I2C_Master_Transmit(g_dht_bus, DHT20_I2C_ADDR_8BIT, cmd, 3U, DHT20_I2C_TIMEOUT_MS) != HAL_OK) {
+        return;
+    }
+    HAL_Delay(5);
+    if (HAL_I2C_Master_Receive(g_dht_bus, DHT20_I2C_ADDR_8BIT, rx, 3U, DHT20_I2C_TIMEOUT_MS) != HAL_OK) {
+        return;
+    }
+    HAL_Delay(10);
+    uint8_t restore[3] = { (uint8_t)(0xB0U | reg), rx[1], rx[2] };
+    HAL_I2C_Master_Transmit(g_dht_bus, DHT20_I2C_ADDR_8BIT, restore, 3U, DHT20_I2C_TIMEOUT_MS);
+}
+
+static void ensure_sensor_calibrated(void) {
+    uint8_t status_cmd = 0x71U;
+    uint8_t status_val = 0U;
+
+    if (HAL_I2C_Master_Transmit(g_dht_bus, DHT20_I2C_ADDR_8BIT, &status_cmd, 1U, DHT20_I2C_TIMEOUT_MS) != HAL_OK) {
+        return;
+    }
+    if (HAL_I2C_Master_Receive(g_dht_bus, DHT20_I2C_ADDR_8BIT, &status_val, 1U, DHT20_I2C_TIMEOUT_MS) != HAL_OK) {
+        return;
+    }
+
+    if ((status_val & DHT20_CAL_READY_MASK) != DHT20_CAL_READY_MASK) {
+        reset_cal_register(0x1BU);
+        reset_cal_register(0x1CU);
+        reset_cal_register(0x1EU);
+        HAL_Delay(10);
+    }
+}
 
 static void decode_measurement(const uint8_t frame[7]) {
     if ((frame[0] & DHT20_BUSY_MASK) != 0U) {
@@ -32,11 +67,16 @@ static void decode_measurement(const uint8_t frame[7]) {
 }
 
 void dht20_driver_init(I2C_HandleTypeDef *bus) {
-    g_dht_bus             = bus;
-    g_stage               = DHT20_STAGE_TRIGGER;
+    g_dht_bus               = bus;
+    g_stage                 = DHT20_STAGE_TRIGGER;
     g_reading.temperature_c = 0.0f;
     g_reading.humidity_rh   = 0.0f;
     g_reading.valid         = 0U;
+
+    if (g_dht_bus != NULL) {
+        HAL_Delay(100);
+        ensure_sensor_calibrated();
+    }
 }
 
 void dht20_poll_task(void) {
