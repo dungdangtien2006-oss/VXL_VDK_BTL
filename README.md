@@ -10,10 +10,9 @@ Dự án hiện thực hệ thống điều khiển đèn giao thông cho ngã t
 - **Giám sát môi trường (DHT20 + LCD I2C):** Đọc nhiệt độ và độ ẩm qua I2C1 và cập nhật định kỳ lên LCD.
 
 ## 2. Thông tin nhóm
-- **Nhóm:** `[XX]` – Lớp `[L0x]`
-- Thành viên 1: `[Họ và tên]` – MSSV: `[MSSV]`
-- Thành viên 2: `[Họ và tên]` – MSSV: `[MSSV]`
-- Thành viên 3: `[Họ và tên]` – MSSV: `[MSSV]`
+- **Nhóm:**  – Lớp L01
+- Thành viên 1: Đặng Tiến Dũng – MSSV: 2410581
+
 
 ## 3. Cấu trúc mã nguồn
 ```
