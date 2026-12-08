@@ -1,0 +1,22 @@
+# STM32CubeIDE build outputs
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+subdir.mk
+
+# IDE workspace & debug launch metadata
+.metadata/
+.settings/
+*.launch
+*.cfg
+
+# Temporary / local documents
+*.docx
+*.pdf
