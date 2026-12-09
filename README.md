@@ -37,7 +37,7 @@ TrafficLight/
 ## 4. Hướng dẫn Build và Nạp chương trình
 1. Clone repository về máy:
    ```bash
-   git clone https://github.com/<tai-khoan>/<ten-repo>.git
+   git clone https://github.com/dungdangtien2006-oss/VXL_VDK_BTL
    ```
 2. Mở **STM32CubeIDE** → `File` → `Open Projects from File System...` → chọn thư mục `TrafficLight`.
 3. Kiểm tra cấu hình trong `BTL_TrafficLight.ioc`: board **NUCLEO-F103RB**, `SYS → Debug: Serial Wire`.
